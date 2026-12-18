@@ -88,9 +88,21 @@
   #total .clearRow { gap:6px; flex-wrap:wrap; }
   #total .clearRow #oddsSel button, #total .clearRow #modeSel button, #total .clearRow #modSel button { padding:6px 6px; font-size:11px; white-space:nowrap; }
   #total .clearRow #draftNew { padding:6px 9px; white-space:nowrap; }
-  #oddsSel, #modeSel, #modSel { display:flex; } #oddsSel[hidden], #modeSel[hidden], #modSel[hidden] { display:none; }
+  #oddsSel, #modeSel, #modSel, #timeSel { display:flex; } #oddsSel[hidden], #modeSel[hidden], #modSel[hidden], #timeSel[hidden] { display:none; }
   #draftStart { width:100%; min-height:84px; font-size:1.25rem; font-weight:700; letter-spacing:.3px; border-radius:10px; background:var(--accent); color:#07090d; border:0; margin:4px 0 2px; }
   #draftStart[hidden] { display:none; }
+  #timeSel button { padding:6px 8px; font-size:11.5px; background:transparent; color:var(--ink); border:1px solid #4a5361; border-radius:0; }
+  #timeSel button:first-child { border-radius:6px 0 0 6px; } #timeSel button:last-child { border-radius:0 6px 6px 0; } #timeSel button + button { border-left:0; }
+  #timeSel button.on { background:var(--ink); color:var(--bg); border-color:var(--ink); }
+  #timeRow { display:flex; align-items:center; justify-content:center; gap:8px; margin:2px 0 4px; font-size:11.5px; color:var(--muted); } #timeRow[hidden] { display:none; }
+  #draftClock { text-align:center; font-weight:700; font-size:1.05rem; font-variant-numeric:tabular-nums; margin:2px 0 4px; } #draftClock.low { color:#ff6b66; } #draftClock small { font-weight:400; font-size:.72rem; color:var(--muted); }
+  #pickerList li.custom { border-bottom:1px solid #2b3440; border-radius:6px 6px 0 0; color:var(--accent); font-weight:600; margin-bottom:3px; }
+  #cpModal { position:fixed; inset:0; z-index:70; background:rgba(0,0,0,.78); display:flex; align-items:center; justify-content:center; padding:20px; } #cpModal[hidden] { display:none; }
+  #cpModal .cm { width:100%; max-width:360px; max-height:100%; overflow:auto; background:#10151c; border:1px solid #3b4452; border-radius:12px; padding:18px; }
+  #cpModal h2 { margin:0 0 6px; font-size:1.2rem; } #cpModal label { display:block; margin:10px 0 4px; font-size:.78rem; color:var(--muted); }
+  #cpModal select, #cpModal input { width:100%; box-sizing:border-box; font:inherit; font-size:16px; padding:9px 11px; border-radius:8px; border:1px solid #4a5361; background:var(--field); color:var(--fieldtext); }
+  #cpModal .dv { padding:9px 11px; border-radius:8px; border:1px dashed #4a5361; color:var(--ink); min-height:1.3em; }
+  #cpModal .row { display:flex; gap:10px; margin-top:16px; } #cpModal .row button { flex:1; padding:11px 12px; } #cpErr { color:#ff8f8b; font-size:.85rem; min-height:1.2em; margin:8px 0 0; }
   #oddsSel button, #modeSel button, #modSel button { padding:6px 8px; font-size:11.5px; background:transparent; color:var(--ink); border:1px solid #4a5361; border-radius:0; }
   #oddsSel button:first-child, #modeSel button:first-child, #modSel button:first-child { border-radius:6px 0 0 6px; } #oddsSel button:last-child, #modeSel button:last-child, #modSel button:last-child { border-radius:0 6px 6px 0; }
   #oddsSel button + button, #modeSel button + button, #modSel button + button { border-left:0; }
@@ -391,8 +403,20 @@
   <label>Odds</label><div id="chOddsSel" class="seg" role="group" aria-label="Odds"><button type="button" data-o="Default" class="on">Default</button><button type="button" data-o="Chaos">Chaos</button></div>
   <label>Mode</label><div id="chModeSel" class="seg" role="group" aria-label="Mode"><button type="button" data-m="Normal" class="on">Normal</button><button type="button" data-m="Ball-Knower">Ball-Knower</button></div>
   <label>Modifier</label><div id="chModSel" class="seg" role="group" aria-label="Modifier"><button type="button" data-v="0" class="on">No Modifier</button><button type="button" data-v="1">Colleges</button></div>
+  <label>Time limit</label><div id="chTimeSel" class="seg" role="group" aria-label="Time limit"><button type="button" data-t="30">30 sec</button><button type="button" data-t="60">1 min</button><button type="button" data-t="120">2 min</button><button type="button" data-t="180">3 min</button><button type="button" data-t="0" class="on">Unlimited</button></div>
   <p id="chErr" role="alert"></p>
   <div class="row"><button type="button" id="chCancel" class="quiet">Cancel</button><button type="button" id="chSend">Send Challenge</button></div>
+</div></div>
+<div id="cpModal" hidden role="dialog" aria-modal="true" aria-labelledby="cpTitle"><div class="cm">
+  <h2 id="cpTitle">Custom player</h2>
+  <label for="cpName">Name</label><input id="cpName" type="text" maxlength="30" autocomplete="off">
+  <label for="cpPos">Position</label><select id="cpPos"></select>
+  <label for="cpTeam">Team</label><select id="cpTeam"></select>
+  <label>Division</label><div id="cpDiv" class="dv">&ndash;</div>
+  <label for="cpYear">Draft year</label><select id="cpYear"></select>
+  <label for="cpRar">Rarity</label><select id="cpRar"></select>
+  <p id="cpErr" role="alert"></p>
+  <div class="row"><button type="button" id="cpCancel" class="quiet">Cancel</button><button type="button" id="cpAdd">Add player</button></div>
 </div></div>
 <div id="updateModal" hidden role="alertdialog" aria-modal="true" aria-labelledby="umTitle"><div class="um"><h2 id="umTitle">Update available</h2><p id="umText">Changes have been made to FUD. Update your app to keep playing.</p><button id="umGo">Update App Now</button><p id="umMsg" role="status"></p></div></div>
 
@@ -411,6 +435,7 @@
     <div id="total">
       <div id="draftBanner" hidden>
         <div class="dt" id="draftTitle"></div>
+        <div id="draftClock" hidden></div>
         <div id="draftOpts"></div>
       </div>
       <div id="subTabs" role="group" aria-label="Draft view" hidden>
@@ -425,6 +450,7 @@
         <button id="draftNext" hidden disabled>Next</button>
         <button id="clearAll" class="quiet" disabled>Clear</button>
       </div>
+      <div id="timeRow" hidden><span>Time limit</span><div id="timeSel" role="group" aria-label="Time limit"><button type="button" data-t="30">30 sec</button><button type="button" data-t="60">1 min</button><button type="button" data-t="120">2 min</button><button type="button" data-t="180">3 min</button><button type="button" data-t="0" class="on">Unlimited</button></div></div>
       <button id="draftStart" type="button" hidden>New Draft</button>
       <div class="row" id="statRow">
         <div class="stat"><span>Talent</span><strong id="talentNum">0</strong><small>from star levels</small></div>
@@ -489,8 +515,8 @@
       <p id="dailyNote" class="chNone"></p>
       <table id="dailyTable" hidden><thead><tr><th>#</th><th>Username</th><th>Talent</th><th>Chem</th><th>Total</th><th>Acc</th><th>Time</th></tr></thead><tbody id="dailyBody"></tbody></table>
       <h3>Daily Wins</h3>
-      <p id="dailyWinsNone" class="chNone">No Daily Challenge has been won yet.</p>
-      <table id="dailyWins" hidden><thead><tr><th>#</th><th>Username</th><th>1st Place Finishes</th></tr></thead><tbody id="dailyWinsBody"></tbody></table>
+      <p id="dailyWinsNone" class="chNone">No Daily Challenge has been completed yet.</p>
+      <table id="dailyWins" hidden><thead><tr><th>#</th><th>Username</th><th>1st Place</th><th>Played</th><th>Win %</th></tr></thead><tbody id="dailyWinsBody"></tbody></table>
     </div>
   </section>
 
@@ -661,7 +687,7 @@
 
 <script>
 const $ = id => document.getElementById(id);
-const APP_VERSION = '2026-11-11.1';
+const APP_VERSION = '2026-12-18.1';
 // Keep the page exactly as tall as the visible screen (Safari's toolbars come and go).
 function setAppH() { document.documentElement.style.setProperty('--app-h', window.innerHeight + 'px'); }
 setAppH();
@@ -961,7 +987,7 @@ function saveDb(name, hostedHash, dataTime) {
   dbMeta.source = hostedHash !== undefined ? 'site' : 'device';
   if (hostedHash !== undefined) dbMeta.hostedHash = hostedHash;
   if (dataTime) dbMeta.dataTime = dataTime;
-  try { localStorage.setItem(DB_KEY, JSON.stringify(Object.assign({}, dbMeta, {players}))); } catch (e) {}
+  try { localStorage.setItem(DB_KEY, JSON.stringify(Object.assign({}, dbMeta, {players:players.filter(p => !p.custom)}))); } catch (e) {}
 }
 function refreshTop() {
   if (VIEW) return;
@@ -1053,6 +1079,7 @@ async function slResolve(fresh) {
   catch (e) { slStat('Could not reach Sleeper: ' + (e && e.message ? e.message : e)); } finally { slBusy = false; }
 }
 
+window.__dbPlayers = () => players.filter(p => !p.custom);
 const keyOf = p => String(p.name).trim().toLowerCase() + '|' + String(p.position).trim().toUpperCase();
 async function parse(buf, name, hostedHash, lastMod) {
   const wb = XLSX.read(buf, {type:'array'});
@@ -1131,6 +1158,23 @@ if (!VIEW && navigator.storage && navigator.storage.persist) navigator.storage.p
 if (!VIEW && !GATE) loadHosted().then(() => { refreshTop(); });
 
 // ---- Draft mode: 9 rounds of "pick 1 of 3". It uses the same board as the Sandbox tab.
+// ---- Draft time limit (seconds; 0 = Unlimited). The clock starts the moment the first player is picked. When it runs out, the draft
+// is submitted with whatever players are on the board.
+const TIME_KEY = 'fud.timelimit.v1', LIMITS = [30, 60, 120, 180];
+const cleanLim = v => LIMITS.includes(Number(v)) ? Number(v) : 0;
+const limLabel = s => !s ? 'Unlimited' : s < 60 ? s + ' sec' : (s / 60) + ' min';
+let limPref = 0; try { limPref = cleanLim(localStorage.getItem(TIME_KEY)); } catch (e) {}
+const clockFmt = s => Math.floor(s / 60) + ':' + String(s % 60).padStart(2, '0');
+function tickClock() {
+  const el = $('draftClock');
+  if (!draft || draft.review || draft.phase !== 'picking' || !draft.limit) { el.hidden = true; return; }
+  el.hidden = false;
+  if (!draft.tStart) { el.classList.remove('low'); el.innerHTML = '⏱ ' + clockFmt(draft.limit) + ' <small>starts when you pick your first player</small>'; return; }
+  const left = Math.ceil((draft.tStart + draft.limit * 1000 - Date.now()) / 1000);
+  el.textContent = '⏱ ' + clockFmt(Math.max(0, left)); el.classList.toggle('low', left <= 10);
+  if (left <= 0 && mode === 'draft' && filledCount() > 0) { flash("Time's up! Your draft was scored with the players you had picked."); submitDraft(true); }
+}
+setInterval(tickClock, 250);
 const DRAFT_KEY = 'fud.draft.v1', DLQ_KEY = 'fud.draftlog.v1', ODDS_KEY = 'fud.odds.v1';
 // Default odds: chance (%) that each offered card is 5, 4, 3, 2 or 1 star, by round (every row adds up to 100).
 const ODDS = [[2,80,18,0,0],[2,50,45,3,0],[2,10,65,23,0],[2,8,45,40,5],[2,8,25,60,5],[2,7,10,50,31],[2,7,10,41,40],[2,5,7,21,65],[2,4,6,18,70]];
@@ -1165,7 +1209,7 @@ function saveDraft() {
 function loadDraft() {
   try {
     const d = JSON.parse(localStorage.getItem(DRAFT_KEY) || 'null');
-    if (d && (d.phase === 'picking' || d.phase === 'submitted') && Array.isArray(d.snap) && Array.isArray(d.opts) && Array.isArray(d.seen)) { draft = d; draft.view = 'sub'; if (draft.odds !== 'Default') draft.odds = 'Chaos'; if (draft.mode !== 'Ball-Knower') draft.mode = 'Normal'; draft.mod = !!draft.mod; }
+    if (d && (d.phase === 'picking' || d.phase === 'submitted') && Array.isArray(d.snap) && Array.isArray(d.opts) && Array.isArray(d.seen)) { draft = d; draft.view = 'sub'; if (draft.odds !== 'Default') draft.odds = 'Chaos'; if (draft.mode !== 'Ball-Knower') draft.mode = 'Normal'; draft.mod = !!draft.mod; draft.limit = cleanLim(draft.limit); }
   } catch (e) {}
 }
 const draftLocked = () => !!(draft && draft.phase === 'picking');
@@ -1185,7 +1229,7 @@ function clearDraft() {
   restore([]); renderDraft();
 }
 function newDraft() {
-  draft = {phase:'picking', odds:oddsPref, mode:modePref, mod:modPref, opts:[], chosen:null, seen:[], hist:[], picks:[], view:'sub', id:Date.now().toString(36) + Math.random().toString(36).slice(2, 8)};
+  draft = {phase:'picking', odds:oddsPref, mode:modePref, mod:modPref, limit:limPref, opts:[], chosen:null, seen:[], hist:[], picks:[], view:'sub', id:Date.now().toString(36) + Math.random().toString(36).slice(2, 8)};
   restore([]); dealRound(); saveDraft();
 }
 // Three players that fit at least one open spot. Chaos: any player, any of their levels. Default: each card rolls its
@@ -1203,13 +1247,13 @@ function dealFromDeck() {
       const p = players.find(q => q.name === name && q.levels.includes(level));
       if (!p) continue;
       const k = keyOf(p);
-      if (placed.has(k) || used.has(k) || !spots.some(i => allowed(i, p))) continue;
+      if (placed.has(k) || used.has(k) || draft.seen.includes(k) || !spots.some(i => allowed(i, p))) continue;
       used.add(k); draft.opts.push({key:k, level}); draft.seen.push(k);
       break;
     }
   }
   if (draft.opts.length < 3) {            // the lists ran out: top up at random so the draft can always continue
-    const pool = players.filter(p => !placed.has(keyOf(p)) && !used.has(keyOf(p)) && spots.some(i => allowed(i, p)));
+    const pool = players.filter(p => !p.custom && !placed.has(keyOf(p)) && !used.has(keyOf(p)) && !draft.seen.includes(keyOf(p)) && spots.some(i => allowed(i, p)));
     while (draft.opts.length < 3 && pool.length) {
       const p = pool.splice(Math.floor(Math.random() * pool.length), 1)[0];
       draft.opts.push({key:keyOf(p), level:p.levels[Math.floor(Math.random() * p.levels.length)]}); draft.seen.push(keyOf(p));
@@ -1223,11 +1267,10 @@ function dealRound() {
   const spots = selects.map((sel, i) => sel.value === '' ? i : -1).filter(i => i >= 0);
   if (!spots.length) return;
   const placed = new Set(snapshot().filter(Boolean).map(x => x.key));
-  let pool = players.filter(p => !placed.has(keyOf(p)) && spots.some(i => allowed(i, p)));
+  // Nobody is ever offered twice in the same draft (picked or passed over).
+  let pool = players.filter(p => !p.custom && !placed.has(keyOf(p)) && !draft.seen.includes(keyOf(p)) && spots.some(i => allowed(i, p)));
   const rnd = n => Math.floor(Math.random() * n);
   if (draft.odds !== 'Default') {
-    const fresh = pool.filter(p => !draft.seen.includes(keyOf(p)));
-    if (fresh.length >= 3) pool = fresh;
     while (draft.opts.length < 3 && pool.length) {
       const p = pool.splice(rnd(pool.length), 1)[0];
       draft.opts.push({key:keyOf(p), level:p.levels[rnd(p.levels.length)]});
@@ -1243,9 +1286,7 @@ function dealRound() {
       for (const L of d ? [want - d, want + d] : [want]) {
         const has = pool.filter(p => p.levels.includes(L));
         if (!has.length) continue;
-        const fresh = has.filter(p => !draft.seen.includes(keyOf(p)));
-        const from = fresh.length ? fresh : has;
-        pick = from[rnd(from.length)]; lv = L; break;
+        pick = has[rnd(has.length)]; lv = L; break;
       }
     }
     if (!pick) break;
@@ -1267,6 +1308,7 @@ function pickOption(n) {
   picked[open[0]] = String(players.indexOf(p));
   fill(picked);
   draft.chosen = o.key;
+  if (draft.limit && !draft.tStart) draft.tStart = Date.now();
   if (draft.picks) draft.picks[filledCount() - 1] = o.key;
   saveDraft(); renderDraft();
 }
@@ -1309,14 +1351,15 @@ const parseCards = str => {
   try { JSON.parse(str || '[]').forEach(c => { if (Array.isArray(c) && c.length >= 7) map[c[0]] = {name:String(c[0]), position:String(c[1]), team:String(c[2]), division:String(c[3]), draft:String(c[4]), college:String(c[5] || ''), levels:(c[6] || []).map(Number).filter(Boolean), headshot:c[7] ? (/^https?:/.test(c[7]) ? c[7] : 'https://sleepercdn.com/content/nfl/players/' + c[7] + '.jpg') : ''}; }); } catch (e) {}
   return map;
 };
-function submitDraft() {
+function submitDraft(timedOut) {
+  if (!filledCount()) return;
   const acc = parseFloat($('accNum').textContent);
   const snap = snapshot();
-  draft.snap = snap; draft.phase = 'submitted'; draft.view = 'sub'; draft.opts = draft.opts.filter(o => o.key === draft.chosen);
+  draft.snap = snap; draft.phase = 'submitted'; draft.view = 'sub'; draft.opts = draft.opts.filter(o => o.key === draft.chosen); if (timedOut) draft.timedOut = true;
   draft.result = {talent:Number($('talentNum').textContent), chemistry:Number($('chemNum').textContent), total:Number($('draftNum').textContent), accuracy:isNaN(acc) ? null : acc};
   saveDraft(); setCount(todayN + 1); renderDraft(); openNamePrompt();
   if (draft.challenge) flash(draft.challenge.daily ? 'Daily Challenge submitted. See the leaderboard on the Daily tab.' : 'Challenge submitted. The result shows on the Challenge tab once both of you have finished.');
-  logDraft(Object.assign({id:draft.id, odds:draft.odds, mode:draft.mode, mod:draft.mod ? 'Y' : 'N', rounds:roundStrings(), cards:cardsJSON(), challenge:draft.challenge ? draft.challenge.id : undefined, time:draft.challenge && draft.t0 ? Math.round((Date.now() - draft.t0) / 1000) : undefined}, draft.result)).then(refreshCount);
+  logDraft(Object.assign({id:draft.id, odds:draft.odds, mode:draft.mode, mod:draft.mod ? 'Y' : 'N', rounds:roundStrings(), cards:cardsJSON(), limit:draft.limit || undefined, challenge:draft.challenge ? draft.challenge.id : undefined, time:draft.challenge && draft.t0 ? Math.round((Date.now() - draft.t0) / 1000) : undefined}, draft.result)).then(refreshCount);
 }
 // Sub-tabs after a draft is submitted: "Submission" (the team as drafted) and "Solution" (the best possible layout).
 function setSubView(v) {
@@ -1342,11 +1385,12 @@ function updateSubTabs() {
   const v = isD ? draft.view : sbView, a = $('subTabs').children[0], b = $('subTabs').children[1];
   a.textContent = isD ? 'Submission' : 'Sandbox';
   a.classList.toggle('on', v === 'sub'); b.classList.toggle('on', v === 'sol');
-  b.disabled = isD ? false : !(v === 'sol' || (filledCount() === 9 && lastBest));
+  b.disabled = isD ? (v !== 'sol' && draft.snap.filter(Boolean).length < 9) : !(v === 'sol' || (filledCount() === 9 && lastBest));
 }
 $('subTabs').addEventListener('click', e => { const b = e.target.closest('button'); if (b && !b.disabled) (mode === 'draft' ? setSubView : setSbView)(b.dataset.v); });
 $('modeSel').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; modePref = b.dataset.m; try { localStorage.setItem('fud.mode.v1', modePref); } catch (e2) {} renderDraft(); });
 $('modSel').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; modPref = b.dataset.v === '1'; try { localStorage.setItem('fud.modifier.v1', modPref ? '1' : '0'); } catch (e2) {} renderDraft(); });
+$('timeSel').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; limPref = cleanLim(b.dataset.t); try { localStorage.setItem(TIME_KEY, String(limPref)); } catch (e2) {} renderDraft(); });
 $('draftStart').addEventListener('click', () => { newDraft(); renderDraft(); });
 $('oddsSel').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; oddsPref = b.dataset.o; try { localStorage.setItem(ODDS_KEY, oddsPref); } catch (e2) {} renderDraft(); });
 // ---- Review: tap a draft on the Leaders tab to see it the way it looked when it was submitted.
@@ -1393,12 +1437,32 @@ function roundCard(name, level, cls) {
   return `<button type="button" class="opt ${cls}" disabled style="--l:${t.light};--b:${t.base};--d:${t.dark};--tx:${t.text}"><span class="in">${hsHTML(p)}<b>${esc(name)}</b>` +
     (p ? `<i>${esc(p.position)} &middot; ${esc(p.team)}</i><i>${esc(p.division)} &middot; ${esc(p.draft)}</i>` : '') + `<em>${'★'.repeat(level)}</em></span></button>`;
 }
+// The rounds of the draft you just finished (same list the viewer shows), built from what was offered and picked.
+function ownRounds() {
+  if (mode !== 'draft' || !draft || draft.review || draft.phase !== 'submitted' || draft.view !== 'sub' || !draft.hist || !draft.picks) return null;
+  const rs = [];
+  for (let r = 0; r < 9; r++) {
+    const h = draft.hist[r], pk = draft.picks[r];
+    if (!h || !pk) continue;
+    const pick = h.find(o => o.key === pk), p = pick && byKey(pk), spot = draft.snap.findIndex(k => k && k.key === pk) + 1;
+    if (!p || spot < 1) continue;
+    rs.push({round:r + 1, name:p.name, level:pick.level, spot, alts:h.filter(o => o.key !== pk).map(o => { const q = byKey(o.key); return q ? {name:q.name, level:o.level} : null; }).filter(Boolean)});
+  }
+  return rs.length ? rs : null;
+}
 function renderRounds() {
-  const on = !!(draft && draft.review), box = $('rounds');
+  const own = ownRounds(), on = !!(draft && draft.review), box = $('rounds');
+  document.body.classList.toggle('reviewing', on || !!own);
+  if (own && !on) {
+    box.hidden = false; $('reviewBar').hidden = true;
+    box.innerHTML = '<h3>Your picks and options</h3>' + own.map(r =>
+      `<div class="rr"><small>Round ${r.round} &middot; placed in spot ${r.spot}</small><div class="ropts">${roundCard(r.name, r.level, 'sel')}${r.alts.map(a => roundCard(a.name, a.level, 'off')).join('')}</div></div>`).join('');
+    return;
+  }
   box.hidden = !on; $('reviewBar').hidden = !on;
   if (!on) return;
   const {x, rs, missing, sides} = draft.rv;
-  $('reviewBar').innerHTML = (sides ? '<div class="seg">' + sides.map((s, i) => `<button type="button" data-i="${i}" class="${s === x ? 'on' : ''}">${esc(s.username)}</button>`).join('') + '</div>' : '<b>' + esc(x.username) + '</b> &middot; ') + '' + (x.odds === 'Default' ? 'Default' : 'Chaos') + ' odds' + (x.mode === 'Ball-Knower' ? ' &middot; Ball-Knower' : '') + (x.mod === 'Y' ? ' &middot; Colleges' : '') + (missing ? ' &middot; ' + missing + ' player' + (missing > 1 ? 's' : '') + ' no longer in the database' : '');
+  $('reviewBar').innerHTML = (sides ? '<div class="seg">' + sides.map((s, i) => `<button type="button" data-i="${i}" class="${s === x ? 'on' : ''}">${esc(s.username)}</button>`).join('') + '</div>' : '<b>' + esc(x.username) + '</b> &middot; ') + '' + (x.odds === 'Default' ? 'Default' : 'Chaos') + ' odds' + (x.mode === 'Ball-Knower' ? ' &middot; Ball-Knower' : '') + (x.mod === 'Y' ? ' &middot; Colleges' : '') + (x.limit ? ' &middot; ' + limLabel(x.limit) + ' limit' : '') + (missing ? ' &middot; ' + missing + ' player' + (missing > 1 ? 's' : '') + ' no longer in the database' : '');
   box.innerHTML = '<h3>Draft picks</h3>' + rs.map((r, i) =>
     `<div class="rr"><small>Round ${i + 1} &middot; placed in spot ${r.spot}</small><div class="ropts">${roundCard(r.name, r.level, 'sel')}${r.alts.map(a => roundCard(a.name, a.level, 'off')).join('')}</div></div>`).join('');
 }
@@ -1456,6 +1520,7 @@ function renderDraft() {
   $('draftNew').hidden = !(isD && !picking && !!draft); $('draftNew').classList.toggle('left', done);
   $('draftStart').hidden = !(isD && !draft); $('statRow').hidden = isD && !draft; $('draftNew').textContent = done ? (draft.review ? 'Close' : 'Clear') : 'New Draft';
   $('oddsSel').hidden = !(isD && !picking && !done);
+  $('timeRow').hidden = $('oddsSel').hidden; Array.from($('timeSel').children).forEach(b => b.classList.toggle('on', Number(b.dataset.t) === limPref));
   Array.from($('oddsSel').children).forEach(b => b.classList.toggle('on', b.dataset.o === oddsPref));
   $('modeSel').hidden = $('oddsSel').hidden; $('modSel').hidden = $('oddsSel').hidden;
   Array.from($('modSel').children).forEach(b => b.classList.toggle('on', (b.dataset.v === '1') === modPref));
@@ -1464,18 +1529,18 @@ function renderDraft() {
   $('scoreRow').hidden = isD ? !(done && draft.view !== 'sol') : roView();
   updateSubTabs();
   $('draftCount').hidden = !isD || !!(draft && draft.review);
-  document.body.classList.toggle('reviewing', !!(isD && draft && draft.review));
   renderRounds();
   $('draftBanner').hidden = !(isD && !done);
   if (!isD) return;
   if (!draft) {
-    $('draftTitle').innerHTML = '<b>Default</b>: star levels are weighted by round. <b>Chaos</b>: every card is fully random.<br><b>Normal</b>: every detail about each player is shown. <b>Ball-Knower</b>: only names and star levels are shown until you submit.<br><b>Colleges</b>: players from the same college earn an extra chemistry point (a link can be worth up to 3).';
+    $('draftTitle').innerHTML = '<b>Default</b>: star levels are weighted by round. <b>Chaos</b>: every card is fully random.<br><b>Normal</b>: every detail about each player is shown. <b>Ball-Knower</b>: only names and star levels are shown until you submit.<br><b>Colleges</b>: players from the same college earn an extra chemistry point (a link can be worth up to 3).<br><b>Time limit</b>: the clock starts when you pick your first player; if it runs out, your draft is scored with the players you have.';
     $('draftOpts').innerHTML = ''; return;
   }
   if (picking && !draft.opts.length && !draft.chosen && players.length && filledCount() < 9) { dealRound(); saveDraft(); }
   const n = filledCount();
   $('draftNext').textContent = done ? 'See in Sandbox' : (draft.chosen && n >= 9 ? 'Submit' : 'Next');
   $('draftNext').disabled = !done && !draft.chosen;
+  tickClock();
   if (done) return;
   const chosen = draft.chosen && byKey(draft.chosen);
   $('draftTitle').textContent = !players.length ? 'No players loaded yet. Connect to the internet once so the player database can load.'
@@ -1569,7 +1634,7 @@ let pdShown = 60, pdSig = '', pdItems = [];
 const PD_STEP = 60;
 function pdValues(f) {
   const set = new Set();
-  players.forEach(p => { if (f === 'level') p.levels.forEach(l => set.add(l)); else set.add(String(p[f]).trim()); });
+  players.filter(p => !p.custom).forEach(p => { if (f === 'level') p.levels.forEach(l => set.add(l)); else set.add(String(p[f]).trim()); });
   const arr = Array.from(set).filter(v => v !== '');
   if (f === 'level') return arr.sort((a, b) => b - a);
   if (f === 'position') return arr.sort((a, b) => (POS_ORDER.indexOf(a.toUpperCase()) + 1 || 99) - (POS_ORDER.indexOf(b.toUpperCase()) + 1 || 99) || a.localeCompare(b));
@@ -1583,7 +1648,7 @@ function pdBuildPanel() {
 function pdList() {
   const q = $('pdSearch').value.trim().toLowerCase(), words = q ? q.split(/\s+/) : [];
   const out = [];
-  players.forEach(p => p.levels.forEach(l => {
+  players.filter(p => !p.custom).forEach(p => p.levels.forEach(l => {
     const name = String(p.name).toLowerCase();
     if (words.some(w => !name.includes(w))) return;
     if (pdSel.level.size && !pdSel.level.has(String(l))) return;
@@ -1658,13 +1723,14 @@ function renderHow() {
     <h3>Drafting</h3>
     <p>A draft has 9 rounds. Each round you pick 1 of 3 players, who are placed in an open spot that fits them. After round 9, submit your draft to see your score, compare it to the Solution layout and join the Leaders. Before you start you choose the odds:</p>
     <ul><li><b>Normal</b> or <b>Ball-Knower</b> mode: Normal shows every detail about each player while you draft. Ball-Knower scores the same way but only shows names and star levels during the draft. Position, team, division and year appear after you submit.</li><li><b>Default</b>: each of the 3 players has a chance of being each star level that depends on the round (table below). Early rounds favor 4★ players and later rounds favor 1★ and 2★.</li><li><b>Chaos</b>: totally random players and star levels.</li></ul>
+    <p>A player is never offered twice in the same draft. You can also set a <b>time limit</b> (30 seconds, 1, 2 or 3 minutes, or Unlimited). The clock starts the second you pick your first player, and if it runs out your draft is scored with the players you have on the board. The Daily Challenge is always Unlimited.</p>
     <table class="tbl"><tr><th>Round</th>${[5, 4, 3, 2, 1].map(n => '<th>' + n + '★</th>').join('')}</tr>
     ${ODDS.map((r, i) => '<tr><td>' + (i + 1) + '</td>' + r.map(v => '<td>' + (v ? v + '%' : '–') + '</td>').join('') + '</tr>').join('')}</table>
 
     <h3>Daily Challenge</h3>
-    <p>Once a day, everyone drafts from the same cards (Default odds and Normal mode, except Fridays use Chaos odds and Saturdays use Ball-Knower mode; never a modifier). You get one try, and a forfeit counts as your try. Scores and drafts on the Daily leaderboard stay hidden until you finish or forfeit (or the day ends), forfeits show as zeros, and the Daily Wins board counts each person's first-place finishes.</p>
+    <p>Once a day, everyone drafts from the same cards (Default odds and Normal mode, except Fridays use Chaos odds and Saturdays use Ball-Knower mode; never a modifier). You get one try, and a forfeit counts as your try. Scores and drafts on the Daily leaderboard stay hidden until you finish or forfeit (or the day ends), forfeits show as zeros, and the Daily Wins board shows each person's first-place finishes, Dailys played and Win % (first places divided by Dailys played, forfeits included).</p>
     <h3>Sandbox and Leaders</h3>
-    <p>The Sandbox lets you place any players you like and try different layouts. Once all 9 are in, the Solution tab shows the best arrangement. On the Leaders tab, tap a draft to see its picks and the players that were passed over.</p>`;
+    <p>The Sandbox lets you place any players you like and try different layouts. Pick <b>Custom player</b> at the top of the list to make your own card (name, position, team, draft year and rarity); it lasts until you close or reload the app. After you finish a draft, scroll down to see every pick and the players you passed on. Once all 9 are in, the Solution tab shows the best arrangement. On the Leaders tab, tap a draft to see its picks and the players that were passed over.</p>`;
 }
 
 // ---- Daily Challenge: everyone drafts from the same cards once a day.
@@ -1715,7 +1781,7 @@ function renderDaily() {
   });
   const wins = d.wins || [];
   $('dailyWinsNone').hidden = wins.length > 0; $('dailyWins').hidden = !wins.length;
-  wins.forEach((x, i) => { const tr = document.createElement('tr'); [i + 1, x.name, x.wins].forEach(v => { const td = document.createElement('td'); td.textContent = v; tr.appendChild(td); }); $('dailyWinsBody').appendChild(tr); });
+  wins.forEach((x, i) => { const tr = document.createElement('tr'); [i + 1, x.name, x.wins, x.played == null ? '–' : x.played, x.pct == null ? '–' : Number(x.pct).toFixed(1) + '%'].forEach(v => { const td = document.createElement('td'); td.textContent = v; tr.appendChild(td); }); $('dailyWinsBody').appendChild(tr); });
 }
 async function startDaily() {
   if (!players.length) { flash('The player database has not loaded yet.'); return; }
@@ -1732,7 +1798,7 @@ $('dailyDay').addEventListener('click', e => { const b = e.target.closest('butto
 
 // ---- Challenge: head-to-head drafts where both players get the same player options.
 let chData = null, chSubView = 'everyone', chTok = 0;
-const chMeta = c => (c.odds === 'Default' ? 'Default' : 'Chaos') + ' · ' + (c.mode === 'Ball-Knower' ? 'Ball-Knower' : 'Normal') + (c.mod === 'Y' ? ' · Colleges' : '');
+const chMeta = c => (c.odds === 'Default' ? 'Default' : 'Chaos') + ' · ' + (c.mode === 'Ball-Knower' ? 'Ball-Knower' : 'Normal') + (c.mod === 'Y' ? ' · Colleges' : '') + (c.limit ? ' · ' + limLabel(c.limit) : '');
 // A challenge's shared options: for every round, 3 slots. Each slot is a ranked list of candidates: a primary pick of one
 // star level, then stand-ins of that same star level for every position (so whatever spot a player still has open there is
 // a same-rating card for it), then the nearest ratings at any position that has too few. Each player is offered the first
@@ -1741,6 +1807,7 @@ function makeDeck(odds) {
   const deck = [], primary = new Set(), rnd = n => Math.floor(Math.random() * n);
   const shuffle = a => { for (let i = a.length - 1; i > 0; i--) { const j = rnd(i + 1); [a[i], a[j]] = [a[j], a[i]]; } return a; };
   const pos = p => String(p.position).trim().toUpperCase();
+  const players = window.__dbPlayers ? window.__dbPlayers() : [];
   const positions = Array.from(new Set(players.map(pos)));
   const nearest = (p, lv) => p.levels.slice().sort((a, b) => Math.abs(a - lv) - Math.abs(b - lv) || b - a)[0];
   for (let r = 1; r <= 9; r++) {
@@ -1773,7 +1840,7 @@ function startChallengeDraft(c) {
   let deck = null; try { deck = JSON.parse(c.deck); } catch (e) {}
   if (!Array.isArray(deck)) { flash('That challenge could not be loaded.'); return false; }
   if (stash) exitReview();
-  draft = {phase:'picking', odds:c.odds, mode:c.mode, mod:c.mod === 'Y', challenge:{id:c.id, opp:c.opponent, deck, daily:!!c.daily, date:c.date || ''}, opts:[], chosen:null, seen:[], hist:[], picks:[], view:'sub', t0:Date.now(),
+  draft = {phase:'picking', odds:c.odds, mode:c.mode, mod:c.mod === 'Y', limit:c.daily ? 0 : cleanLim(c.limit), challenge:{id:c.id, opp:c.opponent, deck, daily:!!c.daily, date:c.date || ''}, opts:[], chosen:null, seen:[], hist:[], picks:[], view:'sub', t0:Date.now(),
     id:Date.now().toString(36) + Math.random().toString(36).slice(2, 8)};
   showTab('draft', true); restore([]); dealRound(); saveDraft(); renderDraft();
   return true;
@@ -1851,7 +1918,7 @@ async function openChallengeView(id) {
   } catch (e) { flash(OFFLINE); }
 }
 $('chSub').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; chSubView = b.dataset.v; Array.from($('chSub').children).forEach(x => x.classList.toggle('on', x === b)); renderChallenges(); });
-let chOdds = 'Default', chModeSel = 'Normal', chMod = false;
+let chOdds = 'Default', chModeSel = 'Normal', chMod = false, chLimit = 0;
 $('chNew').addEventListener('click', () => {
   const people = (chData && chData.people) || [];
   $('chOpp').innerHTML = people.map(n => `<option value="${esc(n)}">${esc(n)}</option>`).join('');
@@ -1859,16 +1926,16 @@ $('chNew').addEventListener('click', () => {
   $('chModal').hidden = false;
 });
 $('chCancel').addEventListener('click', () => { $('chModal').hidden = true; });
-[['chOddsSel', 'o'], ['chModeSel', 'm'], ['chModSel', 'v']].forEach(([id]) => $(id).addEventListener('click', e => {
+[['chOddsSel', 'o'], ['chModeSel', 'm'], ['chModSel', 'v'], ['chTimeSel', 't']].forEach(([id]) => $(id).addEventListener('click', e => {
   const b = e.target.closest('button'); if (!b) return;
-  if (id === 'chOddsSel') chOdds = b.dataset.o; else if (id === 'chModSel') chMod = b.dataset.v === '1'; else chModeSel = b.dataset.m;
+  if (id === 'chTimeSel') chLimit = cleanLim(b.dataset.t); else if (id === 'chOddsSel') chOdds = b.dataset.o; else if (id === 'chModSel') chMod = b.dataset.v === '1'; else chModeSel = b.dataset.m;
   Array.from($(id).children).forEach(x => x.classList.toggle('on', x === b));
 }));
 $('chSend').addEventListener('click', async () => {
   if (!players.length) { $('chErr').textContent = 'The player database has not loaded yet.'; return; }
   $('chSend').disabled = true; $('chErr').textContent = '';
   try {
-    const r = await api('challenge_send', user.phone, {opponent:$('chOpp').value, odds:chOdds, mode:chModeSel, mod:chMod ? 'Y' : 'N', deck:JSON.stringify(makeDeck(chOdds))});
+    const r = await api('challenge_send', user.phone, {opponent:$('chOpp').value, odds:chOdds, mode:chModeSel, mod:chMod ? 'Y' : 'N', limit:chLimit, deck:JSON.stringify(makeDeck(chOdds))});
     if (r.ok) { $('chModal').hidden = true; flash('Challenge sent.'); loadChallenges(); }
     else $('chErr').textContent = ERR[r.error] || ERR.server;
   } catch (e) { $('chErr').textContent = OFFLINE; }
@@ -2026,18 +2093,20 @@ function availableFor(i) {
 }
 function setActive(n) {
   pickerActive = n;
+  const off = pList.querySelector('li[data-custom]') ? 1 : 0;
   Array.from(pList.children).forEach((li, k) => {
-    li.classList.toggle('active', k === n);
-    if (k === n && li.scrollIntoView) li.scrollIntoView({block:'nearest'});
+    li.classList.toggle('active', k - off === n);
+    if (k - off === n && li.scrollIntoView) li.scrollIntoView({block:'nearest'});
   });
 }
 function renderPicker() {
   const i = pickerFor, cur = selects[i].value;
   const tokens = pSearch.value.trim().toLowerCase().split(/\s+/).filter(Boolean);
   pickerItems = availableFor(i).filter(k => { const nm = String(players[k].name).toLowerCase(); return tokens.every(t => nm.includes(t)); }).slice(0, 200);
-  pList.innerHTML = pickerItems.length
+  const cust = mode === 'sandbox' ? '<li class="custom" data-custom="1"><span>＋ Custom player…</span><small>make your own card</small></li>' : '';
+  pList.innerHTML = cust + (pickerItems.length
     ? pickerItems.map(k => `<li data-v="${k}"${String(k) === cur ? ' class="sel"' : ''}><span>${esc(players[k].name)}</span><small>${esc(players[k].position)} &middot; ${esc(players[k].team)} &middot; ${players[k].levels.join('/')}★</small></li>`).join('')
-    : '<li class="empty">No matching players</li>';
+    : '<li class="empty">No matching players</li>');
   pClear.hidden = cur === '';
   setActive(0);
 }
@@ -2070,6 +2139,46 @@ function choose(v) {
   const i = pickerFor; if (i < 0) return;
   selects[i].value = v; closePicker(true); fill();
 }
+
+// ---- Custom player (Sandbox only): a made-up card with a silhouette photo. It scores like any other card and lasts until the page is reloaded.
+const SILHOUETTE = 'data:image/svg+xml;utf8,' + encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100"><rect width="100" height="100" fill="#4a5361"/><circle cx="50" cy="38" r="17" fill="#1b2029"/><path d="M14 100c0-24 15-38 36-38s36 14 36 38z" fill="#1b2029"/></svg>');
+let cpFor = -1;
+function openCustom(i) {
+  if (!players.length) { flash('The player database has not loaded yet.'); return; }
+  cpFor = i; closePicker(false);
+  const db = players.filter(p => !p.custom);
+  const pos = Array.from(new Set(db.map(p => String(p.position).trim().toUpperCase()))).filter(x => allowed(i, {position:x}))
+    .sort((a, b) => (POS_ORDER.indexOf(a) + 1 || 99) - (POS_ORDER.indexOf(b) + 1 || 99) || a.localeCompare(b));
+  const teams = Array.from(new Set(db.map(p => String(p.team).trim()).filter(Boolean))).sort((a, b) => a.localeCompare(b));
+  const lv = Array.from(new Set(db.flatMap(p => p.levels))).sort((a, b) => b - a);
+  const yr = new Date().getFullYear();
+  $('cpName').value = '';
+  $('cpPos').innerHTML = pos.map(v => `<option>${esc(v)}</option>`).join('');
+  $('cpTeam').innerHTML = teams.map(v => `<option>${esc(v)}</option>`).join('');
+  $('cpYear').innerHTML = Array.from({length:yr - 2005 + 1}, (_, k) => yr - k).map(v => `<option>${v}</option>`).join('');
+  $('cpRar').innerHTML = lv.map(v => `<option value="${v}">${'★'.repeat(v)} (${v}★)</option>`).join('');
+  $('cpErr').textContent = ''; cpDiv();
+  $('cpModal').hidden = false; $('cpName').focus();
+}
+function cpDiv() {
+  const t = $('cpTeam').value, hit = players.find(p => !p.custom && String(p.team).trim() === t);
+  $('cpDiv').textContent = hit ? String(hit.division).trim() : '–';
+}
+$('cpTeam').addEventListener('change', cpDiv);
+$('cpCancel').addEventListener('click', () => { $('cpModal').hidden = true; });
+$('cpModal').addEventListener('keydown', e => { if (e.key === 'Escape') $('cpModal').hidden = true; else if (e.key === 'Enter' && e.target.id === 'cpName') { e.preventDefault(); $('cpAdd').click(); } });
+$('cpAdd').addEventListener('click', () => {
+  const name = $('cpName').value.replace(/\s+/g, ' ').trim(), err = t => { $('cpErr').textContent = t; };
+  if (!name) return err('Type a name.');
+  const position = $('cpPos').value, lvl = Number($('cpRar').value);
+  if (!position || !$('cpTeam').value || !lvl) return err('Choose a position, team and rarity.');
+  const p = {name, position, team:$('cpTeam').value, division:$('cpDiv').textContent === '–' ? '' : $('cpDiv').textContent, draft:$('cpYear').value, college:'', levels:[lvl], level:lvl, headshot:SILHOUETTE, custom:true};
+  if (players.some(q => keyOf(q) === keyOf(p))) return err('A player named ' + name + ' (' + position + ') already exists.');
+  const i = cpFor; if (i < 0 || !allowed(i, p)) return err('That position does not fit this spot.');
+  players.push(p); $('cpModal').hidden = true;
+  const picked = selects.map(sel => sel.value); picked[i] = String(players.length - 1);
+  closePicker(true); fill(picked);
+});
 pSearch.addEventListener('input', renderPicker);
 pSearch.addEventListener('keydown', e => {
   if (e.key === 'ArrowDown') { setActive(Math.min(pickerItems.length - 1, pickerActive + 1)); e.preventDefault(); }
@@ -2077,7 +2186,7 @@ pSearch.addEventListener('keydown', e => {
   else if (e.key === 'Enter') { if (pickerItems.length) choose(String(pickerItems[pickerActive])); e.preventDefault(); }
   else if (e.key === 'Escape') closePicker(true);
 });
-pList.addEventListener('click', e => { const li = e.target.closest('li[data-v]'); if (li) choose(li.dataset.v); });
+pList.addEventListener('click', e => { if (e.target.closest('li[data-custom]')) { openCustom(pickerFor); return; } const li = e.target.closest('li[data-v]'); if (li) choose(li.dataset.v); });
 pClear.addEventListener('click', () => choose(''));
 document.addEventListener('pointerdown', e => { if (!picker.hidden && !picker.contains(e.target) && !e.target.closest('.pick')) closePicker(false); });
 let lastW = window.innerWidth;
