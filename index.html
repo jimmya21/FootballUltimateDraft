@@ -161,6 +161,8 @@
   #total strong { font-size:22px; line-height:1.1; color:var(--ink); }
   #total small { font-size:9px; min-height:1em; }
   #total .two strong { font-size:18px; }
+  #scoreRow .stat { min-width:0; }
+  #rematchBtn { position:absolute; right:8px; bottom:6px; z-index:5; padding:7px 14px; font-size:13px; font-weight:700; border-radius:8px; } #rematchBtn[hidden] { display:none; } #rematchBtn:disabled { opacity:.55; cursor:default; }
   #total .draft strong { color:var(--accent); }
   #total button { padding:7px 14px; font-size:13px; }
   #total .opt { padding:0; }
@@ -431,6 +433,7 @@
           <svg viewBox="0 0 464 532" preserveAspectRatio="none" id="svg"></svg>
         </div>
       </div>
+      <button id="rematchBtn" type="button" hidden>Rematch</button>
     </div>
     <div id="total">
       <div id="draftBanner" hidden>
@@ -458,6 +461,7 @@
         <div class="stat draft"><span>Draft total</span><strong id="draftNum">0</strong><small id="draftSub">chemistry + talent</small></div>
       </div>
       <div class="row two" id="scoreRow">
+        <div class="stat"><span>Time</span><strong id="timeNum">&ndash;</strong></div>
         <div class="stat"><span>Max Score</span><strong id="maxNum">&ndash;</strong></div>
         <div class="stat"><span>Accuracy</span><strong id="accNum">&ndash;</strong></div>
         <button id="solve" disabled hidden>View Solution</button>
@@ -687,7 +691,7 @@
 
 <script>
 const $ = id => document.getElementById(id);
-const APP_VERSION = '2026-12-18.1';
+const APP_VERSION = '2026-12-26.1';
 // Keep the page exactly as tall as the visible screen (Safari's toolbars come and go).
 function setAppH() { document.documentElement.style.setProperty('--app-h', window.innerHeight + 'px'); }
 setAppH();
@@ -919,7 +923,7 @@ function chemistry() {
   $('solve').disabled = !res;
   updateSubTabs();
   $('draftSub').textContent = VIEW && res && !VIEW_TITLE ? 'best possible lineup' : 'chemistry + talent';
-  $('maxNum').textContent = res ? res.score : '–';
+  $('maxNum').textContent = res ? res.score : '–'; $('timeNum').textContent = timeText();
   $('accNum').textContent = res ? (Math.round((chem + talent) / res.score * 1000) / 10) + '%' : '–';
 }
 
@@ -1308,7 +1312,7 @@ function pickOption(n) {
   picked[open[0]] = String(players.indexOf(p));
   fill(picked);
   draft.chosen = o.key;
-  if (draft.limit && !draft.tStart) draft.tStart = Date.now();
+  if (!draft.tStart) draft.tStart = Date.now();   // the draft clock starts with the first selection
   if (draft.picks) draft.picks[filledCount() - 1] = o.key;
   saveDraft(); renderDraft();
 }
@@ -1351,15 +1355,22 @@ const parseCards = str => {
   try { JSON.parse(str || '[]').forEach(c => { if (Array.isArray(c) && c.length >= 7) map[c[0]] = {name:String(c[0]), position:String(c[1]), team:String(c[2]), division:String(c[3]), draft:String(c[4]), college:String(c[5] || ''), levels:(c[6] || []).map(Number).filter(Boolean), headshot:c[7] ? (/^https?:/.test(c[7]) ? c[7] : 'https://sleepercdn.com/content/nfl/players/' + c[7] + '.jpg') : ''}; }); } catch (e) {}
   return map;
 };
+const timeFmt = n => Math.floor(n / 60) + ':' + String(n % 60).padStart(2, '0');
+function timeText() {
+  if (mode !== 'draft' || !draft || draft.phase !== 'submitted') return '–';
+  const t = draft.review ? (draft.rv && draft.rv.x && draft.rv.x.time) : (draft.result && draft.result.time);
+  return t == null || t === '' || isNaN(Number(t)) ? '–' : timeFmt(Number(t));
+}
 function submitDraft(timedOut) {
   if (!filledCount()) return;
   const acc = parseFloat($('accNum').textContent);
   const snap = snapshot();
   draft.snap = snap; draft.phase = 'submitted'; draft.view = 'sub'; draft.opts = draft.opts.filter(o => o.key === draft.chosen); if (timedOut) draft.timedOut = true;
-  draft.result = {talent:Number($('talentNum').textContent), chemistry:Number($('chemNum').textContent), total:Number($('draftNum').textContent), accuracy:isNaN(acc) ? null : acc};
+  const secs = draft.tStart ? Math.max(0, Math.round(((timedOut && draft.limit ? Math.min(Date.now(), draft.tStart + draft.limit * 1000) : Date.now()) - draft.tStart) / 1000)) : null;
+  draft.result = {time:secs, talent:Number($('talentNum').textContent), chemistry:Number($('chemNum').textContent), total:Number($('draftNum').textContent), accuracy:isNaN(acc) ? null : acc};
   saveDraft(); setCount(todayN + 1); renderDraft(); openNamePrompt();
   if (draft.challenge) flash(draft.challenge.daily ? 'Daily Challenge submitted. See the leaderboard on the Daily tab.' : 'Challenge submitted. The result shows on the Challenge tab once both of you have finished.');
-  logDraft(Object.assign({id:draft.id, odds:draft.odds, mode:draft.mode, mod:draft.mod ? 'Y' : 'N', rounds:roundStrings(), cards:cardsJSON(), limit:draft.limit || undefined, challenge:draft.challenge ? draft.challenge.id : undefined, time:draft.challenge && draft.t0 ? Math.round((Date.now() - draft.t0) / 1000) : undefined}, draft.result)).then(refreshCount);
+  logDraft(Object.assign({id:draft.id, odds:draft.odds, mode:draft.mode, mod:draft.mod ? 'Y' : 'N', rounds:roundStrings(), cards:cardsJSON(), limit:draft.limit || undefined, challenge:draft.challenge ? draft.challenge.id : undefined, time:draft.result.time != null ? draft.result.time : undefined}, draft.result)).then(refreshCount).then(() => draft && draft.challenge && !draft.challenge.daily ? loadChallenges(true) : 0);
 }
 // Sub-tabs after a draft is submitted: "Submission" (the team as drafted) and "Solution" (the best possible layout).
 function setSubView(v) {
@@ -1527,6 +1538,7 @@ function renderDraft() {
   Array.from($('modeSel').children).forEach(b => b.classList.toggle('on', b.dataset.m === modePref));
   document.body.classList.toggle('bk', !!(isD && draft && picking && draft.mode === 'Ball-Knower'));
   $('scoreRow').hidden = isD ? !(done && draft.view !== 'sol') : roView();
+  $('timeNum').textContent = timeText(); updateRematch();
   updateSubTabs();
   $('draftCount').hidden = !isD || !!(draft && draft.review);
   renderRounds();
@@ -1845,6 +1857,33 @@ function startChallengeDraft(c) {
   showTab('draft', true); restore([]); dealRound(); saveDraft(); renderDraft();
   return true;
 }
+// ---- Rematch: ask the other person in a finished challenge to play again with the same odds, mode, modifier and time limit.
+function rematchId() {
+  if (mode !== 'draft' || !draft || draft.phase !== 'submitted') return '';
+  if (draft.review) return draft.rv && draft.rv.back === 'challenge' && draft.rv.chId ? draft.rv.chId : '';
+  return draft.challenge && !draft.challenge.daily ? draft.challenge.id : '';
+}
+function updateRematch() {
+  const id = rematchId(), b = $('rematchBtn');
+  const mine = !!(id && chData && chData.results && (chData.results.mine || []).some(x => x.id === id));   // finished, and you were one of the two
+  b.hidden = !mine;
+  if (!mine) return;
+  const pend = [].concat(chData.outgoing || [], chData.incoming || []).some(c => c.rematchOf === id && c.state !== 'denied');
+  b.disabled = pend; b.textContent = pend ? 'Rematch pending' : 'Rematch';
+}
+$('rematchBtn').addEventListener('click', async () => {
+  const id = rematchId(); if (!id || !players.length) { if (!players.length) flash('The player database has not loaded yet.'); return; }
+  const old = chData && chData.results && (chData.results.mine || []).find(x => x.id === id); if (!old) return;
+  const src = (draft.review ? draft.rv.x : draft), odds = draft.odds === 'Default' ? 'Default' : 'Chaos';
+  const b = $('rematchBtn'); b.disabled = true;
+  try {
+    const r = await api('challenge_rematch', user.phone, {id, deck:JSON.stringify(makeDeck(odds))});
+    if (r.ok) { flash('Rematch sent.'); await loadChallenges(true); }
+    else if (r.error === 'pending') { flash('A rematch for this matchup is already waiting.'); await loadChallenges(true); }
+    else flash(ERR[r.error] || ERR.server);
+  } catch (e) { flash(OFFLINE); }
+  updateRematch();
+});
 function setChBadge(n) { $('chBadge').textContent = n; $('chBadge').hidden = !n; }
 async function loadChallenges(quiet) {
   if (!SIGNUP_URL || !user || user.status !== 'approved') { setChBadge(0); if (!quiet) { chData = null; renderChallenges(); } return; }
@@ -1857,6 +1896,7 @@ async function loadChallenges(quiet) {
     setChBadge(r.ok ? r.incoming.filter(c => c.state === 'ask' || c.state === 'turn').length + r.outgoing.filter(c => c.state === 'turn').length : 0);
   } catch (e) { if (!quiet) chData = {error:OFFLINE}; }
   if (curTab === 'challenge') renderChallenges();
+  if (typeof updateRematch === 'function') updateRematch();
 }
 function chRow(c, right) {
   const li = document.createElement('li'), l = document.createElement('div');
@@ -1914,7 +1954,7 @@ async function openChallengeView(id) {
   try {
     const r = await api('challenge_view', user.phone, {id});
     if (!r.ok || !r.sides || r.sides.length < 2 || r.sides.some(s => !s.rounds || !s.rounds[0])) { flash('Pick details are not available for that matchup.'); return; }
-    openReview(r.sides[0], r.sides, 'challenge');
+    openReview(r.sides[0], r.sides, 'challenge'); if (draft && draft.rv) { draft.rv.chId = id; updateRematch(); }
   } catch (e) { flash(OFFLINE); }
 }
 $('chSub').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; chSubView = b.dataset.v; Array.from($('chSub').children).forEach(x => x.classList.toggle('on', x === b)); renderChallenges(); });
